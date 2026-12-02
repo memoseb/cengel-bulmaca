@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#B84A27"/>
+      <stop offset="100%" stop-color="#8C2F16"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="url(#bg)"/>
+  <g transform="translate(86,86)">
+    <rect x="0" y="0" width="106" height="106" rx="16" fill="#E8DEC8"/>
+    <path d="M40 53 H72 M62 41 L74 53 L62 65" stroke="#8C2F16" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+    <rect x="117" y="0" width="106" height="106" rx="16" fill="#FFFDF9"/>
+    <text x="170" y="74" font-family="Georgia, serif" font-size="68" font-weight="700" fill="#1E242B" text-anchor="middle">Ç</text>
+    <rect x="234" y="0" width="106" height="106" rx="16" fill="#FFFDF9"/>
+    <text x="287" y="74" font-family="Georgia, serif" font-size="68" font-weight="700" fill="#1E242B" text-anchor="middle">E</text>
+
+    <rect x="0" y="117" width="106" height="106" rx="16" fill="#FFFDF9"/>
+    <text x="53" y="191" font-family="Georgia, serif" font-size="68" font-weight="700" fill="#1E242B" text-anchor="middle">N</text>
+    <rect x="117" y="117" width="106" height="106" rx="16" fill="#F5B942"/>
+    <text x="170" y="191" font-family="Georgia, serif" font-size="68" font-weight="700" fill="#1E242B" text-anchor="middle">G</text>
+    <rect x="234" y="117" width="106" height="106" rx="16" fill="#1F5C4D"/>
+    <path d="M287 148 V186 M273 174 L287 188 L301 174" stroke="#FFFDF9" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+
+    <rect x="0" y="234" width="106" height="106" rx="16" fill="#E8DEC8"/>
+    <circle cx="53" cy="287" r="18" fill="#B84A27"/>
+    <rect x="117" y="234" width="106" height="106" rx="16" fill="#FFFDF9"/>
+    <text x="170" y="308" font-family="Georgia, serif" font-size="68" font-weight="700" fill="#1E242B" text-anchor="middle">E</text>
+    <rect x="234" y="234" width="106" height="106" rx="16" fill="#FFFDF9"/>
+    <text x="287" y="308" font-family="Georgia, serif" font-size="68" font-weight="700" fill="#1E242B" text-anchor="middle">L</text>
+  </g>
+</svg>

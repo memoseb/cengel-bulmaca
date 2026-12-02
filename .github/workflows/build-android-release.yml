@@ -1,0 +1,105 @@
+name: Google Play Release AAB & APK Derle
+
+on:
+  workflow_dispatch:
+    inputs:
+      version_code:
+        description: 'Android versionCode (her yeni yüklemede 1 artır: 1, 2, 3...)'
+        required: true
+        default: '1'
+      version_name:
+        description: 'Uygulama sürüm adı (ör. 1.0.0)'
+        required: true
+        default: '1.0.0'
+
+jobs:
+  build-release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Depoyu indir
+        uses: actions/checkout@v4
+
+      - name: Node.js 20 kur
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Java JDK 17 kur
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Android SDK (API 35) kur
+        uses: android-actions/setup-android@v3
+        with:
+          packages: 'platforms;android-35 build-tools;35.0.0'
+
+      - name: www klasörünü hazırla
+        run: |
+          mkdir -p www
+          cp index.html privacy.html styles.css app.js puzzles.js manifest.json sw.js icon.svg icon-192.png icon-512.png www/
+
+      - name: Capacitor bağımlılıklarını kur
+        run: npm install
+
+      - name: Android platformunu ekle, API 35 ve sürüm numarasını ayarla
+        run: |
+          npx cap add android
+          if [ -d resources ]; then npx @capacitor/assets generate --android; fi
+          npx cap sync android
+          sed -i 's/compileSdkVersion = .*/compileSdkVersion = 35/' android/variables.gradle
+          sed -i 's/targetSdkVersion = .*/targetSdkVersion = 35/' android/variables.gradle
+          sed -i "s/versionCode .*/versionCode ${{ github.event.inputs.version_code }}/" android/app/build.gradle
+          sed -i "s/versionName .*/versionName \"${{ github.event.inputs.version_name }}\"/" android/app/build.gradle
+
+      - name: Keystore imzalama kontrolü
+        id: sign_check
+        env:
+          KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+        run: |
+          if [ -n "$KEYSTORE_B64" ]; then
+            echo "signed=true" >> $GITHUB_OUTPUT
+            echo "$KEYSTORE_B64" | base64 --decode > android/app/release-keystore.jks
+          else
+            echo "signed=false" >> $GITHUB_OUTPUT
+            echo "UYARI: ANDROID_KEYSTORE_BASE64 secret tanimli degil; imzasiz AAB ve debug APK uretilecek."
+          fi
+
+      - name: İmzalı Google Play AAB derle (Keystore mevcutsa)
+        if: steps.sign_check.outputs.signed == 'true'
+        working-directory: android
+        env:
+          KS_PASS: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASS: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          chmod +x gradlew
+          ./gradlew bundleRelease assembleRelease \
+            -Pandroid.injected.signing.store.file=release-keystore.jks \
+            -Pandroid.injected.signing.store.password="$KS_PASS" \
+            -Pandroid.injected.signing.key.alias="$KEY_ALIAS" \
+            -Pandroid.injected.signing.key.password="$KEY_PASS"
+
+      - name: İmzasız AAB + Debug APK derle (Keystore henüz eklenmediyse)
+        if: steps.sign_check.outputs.signed == 'false'
+        working-directory: android
+        run: |
+          chmod +x gradlew
+          ./gradlew bundleRelease assembleDebug
+
+      - name: Google Play AAB paketini yayınla
+        uses: actions/upload-artifact@v4
+        with:
+          name: CengelUsta-PlayStore-AAB-v${{ github.event.inputs.version_name }}
+          path: android/app/build/outputs/bundle/release/app-release.aab
+          retention-days: 30
+
+      - name: Test/Release APK dosyasını yayınla
+        uses: actions/upload-artifact@v4
+        with:
+          name: CengelUsta-APK-v${{ github.event.inputs.version_name }}
+          path: |
+            android/app/build/outputs/apk/release/app-release.apk
+            android/app/build/outputs/apk/debug/app-debug.apk
+          retention-days: 30

@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="tr" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#B84A27" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Çengel Usta" />
+  <meta name="description" content="Kolaydan uzmana 100 benzersiz Türkçe çengel bulmaca mobil oyunu." />
+  <title>Çengel Usta — 100 Türkçe Çengel Bulmaca</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+  <link rel="apple-touch-icon" href="./icon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./styles.css?v=2" />
+</head>
+<body>
+  <div class="app-shell" id="appShell">
+
+    <!-- ==================== HOME VIEW ==================== -->
+    <section class="view active" id="view-home" aria-label="Ana Sayfa">
+      <header class="masthead">
+        <div class="masthead-left">
+          <div class="brand-badge">Ç</div>
+          <div>
+            <h1 class="brand-title">ÇENGEL USTA</h1>
+            <p class="brand-sub">100 Türkçe Çengel Bulmaca</p>
+          </div>
+        </div>
+        <div class="masthead-right">
+          <div class="pill pill-streak" title="Günlük Seri">
+            <span class="pill-icon">🔥</span>
+            <span id="homeStreak">1</span>
+          </div>
+          <div class="pill pill-coins" title="Jeton Bakiyesi">
+            <span class="pill-icon">🪙</span>
+            <span id="homeCoins">250</span>
+          </div>
+          <button class="icon-btn" id="btnThemeToggle" aria-label="Temayı değiştir" title="Açık / Koyu Tema">🌙</button>
+        </div>
+      </header>
+
+      <main class="scroll-content">
+        <!-- Hero Continue Card -->
+        <div class="hero-card" id="heroCard">
+          <div class="hero-top">
+            <span class="hero-eyebrow" id="heroEyebrow">SIRADAKİ BULMACA</span>
+            <span class="tier-chip" id="heroTierChip">Kolay • 7×7</span>
+          </div>
+          <h2 class="hero-title" id="heroTitle">#1 Günaydın</h2>
+          <p class="hero-meta" id="heroMeta">Günlük teması • 7 kelime</p>
+          <div class="hero-progress-wrap">
+            <div class="progress-track">
+              <div class="progress-fill" id="heroProgressFill" style="width:0%"></div>
+            </div>
+            <span class="hero-progress-label" id="heroProgressLabel">%0</span>
+          </div>
+          <button class="btn-primary btn-hero" id="btnHeroPlay">
+            <span id="heroPlayText">Bulmacaya Başla</span>
+            <span class="btn-arrow">→</span>
+          </button>
+        </div>
+
+        <!-- Daily Puzzle Card -->
+        <div class="daily-card" id="dailyCard">
+          <div class="daily-left">
+            <div class="daily-date-box">
+              <span class="daily-month" id="dailyMonth">ARA</span>
+              <span class="daily-day" id="dailyDay">01</span>
+            </div>
+            <div>
+              <div class="daily-title-row">
+                <h3 class="daily-title">Günün Bulmacası</h3>
+                <span class="bonus-tag" id="dailyBonusTag">+50 🪙</span>
+              </div>
+              <p class="daily-sub" id="dailySub">Bugünün seçilmiş bulmacası</p>
+            </div>
+          </div>
+          <button class="btn-secondary" id="btnDailyPlay">Çöz</button>
+        </div>
+
+        <!-- Summary Stats Strip -->
+        <div class="mini-stats">
+          <div class="mini-stat">
+            <span class="mini-stat-val" id="statSolvedCount">0/100</span>
+            <span class="mini-stat-lbl">Çözülen</span>
+          </div>
+          <div class="mini-stat">
+            <span class="mini-stat-val" id="statStarsCount">0/300</span>
+            <span class="mini-stat-lbl">Yıldız ★</span>
+          </div>
+          <div class="mini-stat">
+            <span class="mini-stat-val" id="statTotalScore">0</span>
+            <span class="mini-stat-lbl">Toplam Puan</span>
+          </div>
+        </div>
+
+        <!-- 4 Difficulty Packs -->
+        <div class="section-head">
+          <h3 class="section-title">Zorluk Paketleri</h3>
+          <button class="link-btn" id="btnViewAllLevels">Tümünü Gör →</button>
+        </div>
+
+        <div class="tier-grid">
+          <button class="tier-card tier-1" data-open-tier="1">
+            <div class="tier-card-top">
+              <span class="tier-icon">🌱</span>
+              <span class="tier-size">7×7</span>
+            </div>
+            <h4 class="tier-name">Kolay</h4>
+            <p class="tier-range">Bölüm 1 – 25</p>
+            <div class="tier-bar"><div class="tier-bar-fill" id="tierFill1" style="width:0%"></div></div>
+            <span class="tier-count" id="tierCount1">0 / 25</span>
+          </button>
+
+          <button class="tier-card tier-2" data-open-tier="2">
+            <div class="tier-card-top">
+              <span class="tier-icon">☀️</span>
+              <span class="tier-size">13×13</span>
+            </div>
+            <h4 class="tier-name">Orta</h4>
+            <p class="tier-range">Bölüm 26 – 50</p>
+            <div class="tier-bar"><div class="tier-bar-fill" id="tierFill2" style="width:0%"></div></div>
+            <span class="tier-count" id="tierCount2">0 / 25</span>
+          </button>
+
+          <button class="tier-card tier-3" data-open-tier="3">
+            <div class="tier-card-top">
+              <span class="tier-icon">⛰️</span>
+              <span class="tier-size">22×22</span>
+            </div>
+            <h4 class="tier-name">Zor</h4>
+            <p class="tier-range">Bölüm 51 – 75</p>
+            <div class="tier-bar"><div class="tier-bar-fill" id="tierFill3" style="width:0%"></div></div>
+            <span class="tier-count" id="tierCount3">0 / 25</span>
+          </button>
+
+          <button class="tier-card tier-4" data-open-tier="4">
+            <div class="tier-card-top">
+              <span class="tier-icon">👑</span>
+              <span class="tier-size">39×39</span>
+            </div>
+            <h4 class="tier-name">Uzman</h4>
+            <p class="tier-range">Bölüm 76 – 100</p>
+            <div class="tier-bar"><div class="tier-bar-fill" id="tierFill4" style="width:0%"></div></div>
+            <span class="tier-count" id="tierCount4">0 / 25</span>
+          </button>
+        </div>
+
+        <div class="howto-card">
+          <h4>Nasıl Oynanır?</h4>
+          <p>Ok işaretli kutulara dokunarak ipucunu seç, Türkçe klavyeyle harfleri yerleştir. Kesişen bir kareye tekrar dokunarak yatay ve dikey yön arasında geçiş yapabilirsin. İlerleme her harfte otomatik kaydedilir.</p>
+        </div>
+      </main>
+    </section>
+
+    <!-- ==================== LEVELS VIEW ==================== -->
+    <section class="view" id="view-levels" aria-label="Bölümler">
+      <header class="sub-header">
+        <div>
+          <h2 class="sub-title">100 Bulmaca</h2>
+          <p class="sub-desc" id="levelsSummaryText">İstediğin zorluktan hemen başla</p>
+        </div>
+        <div class="pill pill-coins">
+          <span class="pill-icon">🪙</span>
+          <span id="levelsCoins">250</span>
+        </div>
+      </header>
+
+      <div class="filter-tabs" id="levelFilterTabs" role="tablist">
+        <button class="filter-tab active" data-tier="all" role="tab">Tümü (100)</button>
+        <button class="filter-tab" data-tier="1" role="tab">Kolay</button>
+        <button class="filter-tab" data-tier="2" role="tab">Orta</button>
+        <button class="filter-tab" data-tier="3" role="tab">Zor</button>
+        <button class="filter-tab" data-tier="4" role="tab">Uzman</button>
+      </div>
+
+      <main class="scroll-content levels-scroll">
+        <div class="levels-grid" id="levelsGrid"></div>
+      </main>
+    </section>
+
+    <!-- ==================== STATS & BADGES VIEW ==================== -->
+    <section class="view" id="view-stats" aria-label="İstatistikler ve Rozetler">
+      <header class="sub-header">
+        <div>
+          <h2 class="sub-title">Başarılar &amp; İstatistik</h2>
+          <p class="sub-desc">Bulmaca yolculuğunun özeti</p>
+        </div>
+        <button class="icon-btn" id="btnOpenSettings" aria-label="Ayarlar" title="Ayarlar">⚙️</button>
+      </header>
+
+      <main class="scroll-content">
+        <div class="stats-grid">
+          <div class="stat-box">
+            <span class="stat-box-num" id="stSolved">0</span>
+            <span class="stat-box-lbl">Tamamlanan Bulmaca</span>
+          </div>
+          <div class="stat-box">
+            <span class="stat-box-num" id="stWords">0</span>
+            <span class="stat-box-lbl">Çözülen Kelime</span>
+          </div>
+          <div class="stat-box">
+            <span class="stat-box-num" id="stStars">0 / 300</span>
+            <span class="stat-box-lbl">Kazanılan Yıldız</span>
+          </div>
+          <div class="stat-box">
+            <span class="stat-box-num" id="stStreak">1 gün</span>
+            <span class="stat-box-lbl">En İyi Seri</span>
+          </div>
+        </div>
+
+        <div class="card-block">
+          <h3 class="block-title">Zorluklara Göre İlerleme</h3>
+          <div class="tier-progress-list" id="statsTierBars"></div>
+        </div>
+
+        <div class="card-block">
+          <div class="block-head">
+            <h3 class="block-title">Başarı Rozetleri</h3>
+            <span class="badge-counter" id="badgeCounter">0 / 12</span>
+          </div>
+          <div class="badges-grid" id="badgesGrid"></div>
+        </div>
+      </main>
+    </section>
+
+    <!-- ==================== GAME VIEW ==================== -->
+    <section class="view view-game" id="view-game" aria-label="Oyun Ekranı">
+      <header class="game-header">
+        <button class="icon-btn icon-btn-sm" id="btnGameBack" aria-label="Geri dön">←</button>
+        <div class="game-title-wrap">
+          <div class="game-title-line">
+            <span class="game-level-num" id="gameLevelNum">#1</span>
+            <h2 class="game-level-title" id="gameLevelTitle">Günaydın</h2>
+          </div>
+          <div class="game-sub-line">
+            <span class="game-tier-dot" id="gameTierBadge">Kolay • 7×7</span>
+            <span class="game-timer" id="gameTimer">00:00</span>
+          </div>
+        </div>
+        <div class="game-header-actions">
+          <button class="icon-btn icon-btn-sm" id="btnZoomToggle" aria-label="Yakınlaştır" title="Yakınlaştır / Sığdır">🔍</button>
+          <button class="icon-btn icon-btn-sm" id="btnGameSound" aria-label="Ses" title="Ses Aç/Kapat">🔊</button>
+          <div class="pill pill-coins pill-sm">
+            <span>🪙</span>
+            <span id="gameCoins">250</span>
+          </div>
+        </div>
+      </header>
+
+      <div class="game-progress-bar">
+        <div class="game-progress-fill" id="gameProgressFill" style="width:0%"></div>
+      </div>
+
+      <!-- Board Container -->
+      <div class="board-viewport" id="boardViewport">
+        <div class="board-stage" id="boardStage">
+          <div class="crossword-grid" id="crosswordGrid" role="grid" aria-label="Çengel bulmaca ızgarası"></div>
+        </div>
+      </div>
+
+      <!-- Active Clue Banner -->
+      <div class="clue-banner" id="clueBanner">
+        <button class="clue-nav-btn" id="btnPrevClue" aria-label="Önceki ipucu">‹</button>
+        <div class="clue-banner-body" id="clueBannerBody">
+          <div class="clue-banner-meta">
+            <span class="dir-pill" id="clueDirPill">→ YATAY</span>
+            <span class="len-pill" id="clueLenPill">5 harf</span>
+            <span class="solved-pill hidden" id="clueSolvedPill">✓ Tamam</span>
+          </div>
+          <p class="clue-banner-text" id="clueBannerText">Bir kutuya dokunarak başla</p>
+        </div>
+        <button class="clue-nav-btn" id="btnNextClue" aria-label="Sonraki ipucu">›</button>
+      </div>
+
+      <!-- Joker Action Strip -->
+      <div class="joker-bar">
+        <button class="joker-btn" id="btnRevealLetter" title="Seçili harfi aç">
+          <span class="joker-ico">💡</span>
+          <span class="joker-lbl">Harf Aç</span>
+          <span class="joker-cost">15 🪙</span>
+        </button>
+        <button class="joker-btn" id="btnRevealWord" title="Seçili kelimeyi aç">
+          <span class="joker-ico">✨</span>
+          <span class="joker-lbl">Kelime Aç</span>
+          <span class="joker-cost">45 🪙</span>
+        </button>
+        <button class="joker-btn" id="btnCheckErrors" title="Yanlış harfleri kontrol et">
+          <span class="joker-ico">✓</span>
+          <span class="joker-lbl">Kontrol</span>
+          <span class="joker-cost">10 🪙</span>
+        </button>
+        <button class="joker-btn joker-btn-list" id="btnClueList" title="Tüm ipuçlarını listele">
+          <span class="joker-ico">📋</span>
+          <span class="joker-lbl">Liste</span>
+        </button>
+      </div>
+
+      <!-- Custom Turkish Virtual Keyboard -->
+      <div class="keyboard" id="virtualKeyboard" aria-label="Türkçe Klavye">
+        <div class="kb-row">
+          <button class="kb-key" data-key="E">E</button>
+          <button class="kb-key" data-key="R">R</button>
+          <button class="kb-key" data-key="T">T</button>
+          <button class="kb-key" data-key="Y">Y</button>
+          <button class="kb-key" data-key="U">U</button>
+          <button class="kb-key" data-key="I">I</button>
+          <button class="kb-key" data-key="O">O</button>
+          <button class="kb-key" data-key="P">P</button>
+          <button class="kb-key kb-tr" data-key="Ğ">Ğ</button>
+          <button class="kb-key kb-tr" data-key="Ü">Ü</button>
+        </div>
+        <div class="kb-row">
+          <button class="kb-key" data-key="A">A</button>
+          <button class="kb-key" data-key="S">S</button>
+          <button class="kb-key" data-key="D">D</button>
+          <button class="kb-key" data-key="F">F</button>
+          <button class="kb-key" data-key="G">G</button>
+          <button class="kb-key" data-key="H">H</button>
+          <button class="kb-key" data-key="J">J</button>
+          <button class="kb-key" data-key="K">K</button>
+          <button class="kb-key" data-key="L">L</button>
+          <button class="kb-key kb-tr" data-key="Ş">Ş</button>
+          <button class="kb-key kb-tr" data-key="İ">İ</button>
+        </div>
+        <div class="kb-row">
+          <button class="kb-key kb-dir" id="btnKbToggleDir" title="Yön Değiştir (Yatay/Dikey)">⇄</button>
+          <button class="kb-key" data-key="Z">Z</button>
+          <button class="kb-key" data-key="C">C</button>
+          <button class="kb-key" data-key="V">V</button>
+          <button class="kb-key" data-key="B">B</button>
+          <button class="kb-key" data-key="N">N</button>
+          <button class="kb-key" data-key="M">M</button>
+          <button class="kb-key kb-tr" data-key="Ö">Ö</button>
+          <button class="kb-key kb-tr" data-key="Ç">Ç</button>
+          <button class="kb-key kb-del" data-key="BACKSPACE" aria-label="Sil">⌫</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== BOTTOM TAB BAR ==================== -->
+    <nav class="bottom-nav" id="bottomNav" aria-label="Ana Menü">
+      <button class="nav-item active" data-view="home">
+        <span class="nav-ico">🏠</span>
+        <span class="nav-lbl">Ana Sayfa</span>
+      </button>
+      <button class="nav-item" data-view="levels">
+        <span class="nav-ico">🧩</span>
+        <span class="nav-lbl">100 Bölüm</span>
+      </button>
+      <button class="nav-item" data-view="stats">
+        <span class="nav-ico">🏆</span>
+        <span class="nav-lbl">Başarılar</span>
+      </button>
+    </nav>
+
+    <!-- ==================== TOAST ==================== -->
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+    <!-- ==================== MODAL: CLUE LIST ==================== -->
+    <div class="modal-backdrop hidden" id="modalClues" role="dialog" aria-modal="true" aria-label="İpucu Listesi">
+      <div class="modal-sheet">
+        <div class="modal-head">
+          <h3>Bulmaca İpuçları</h3>
+          <button class="icon-btn icon-btn-sm" data-close-modal="modalClues" aria-label="Kapat">✕</button>
+        </div>
+        <div class="clue-list-body" id="clueListBody"></div>
+      </div>
+    </div>
+
+    <!-- ==================== MODAL: SETTINGS ==================== -->
+    <div class="modal-backdrop hidden" id="modalSettings" role="dialog" aria-modal="true" aria-label="Ayarlar">
+      <div class="modal-sheet">
+        <div class="modal-head">
+          <h3>Ayarlar</h3>
+          <button class="icon-btn icon-btn-sm" data-close-modal="modalSettings" aria-label="Kapat">✕</button>
+        </div>
+        <div class="settings-list">
+          <label class="setting-row">
+            <div>
+              <strong>Koyu Tema (Gece Modu)</strong>
+              <span>Göz yormayan karanlık kağıt görünümü</span>
+            </div>
+            <input type="checkbox" id="setDarkMode" class="toggle-input" />
+          </label>
+          <label class="setting-row">
+            <div>
+              <strong>Ses Efektleri</strong>
+              <span>Tuş tıklaması, kelime ve zafer melodileri</span>
+            </div>
+            <input type="checkbox" id="setSound" class="toggle-input" checked />
+          </label>
+          <label class="setting-row">
+            <div>
+              <strong>Titreşim (Haptic)</strong>
+              <span>Mobil cihazlarda dokunma geri bildirimi</span>
+            </div>
+            <input type="checkbox" id="setHaptic" class="toggle-input" checked />
+          </label>
+          <label class="setting-row">
+            <div>
+              <strong>Dolu Kareleri Atla</strong>
+              <span>Yazarken kilitli/dolu harflerin üzerinden geç</span>
+            </div>
+            <input type="checkbox" id="setSkipFilled" class="toggle-input" checked />
+          </label>
+          <div class="setting-danger">
+            <a class="btn-ghost" href="./privacy.html" target="_blank" rel="noopener" style="display:block;text-align:center;text-decoration:none;margin-bottom:8px;">Gizlilik Politikası</a>
+            <button class="btn-danger" id="btnResetProgress">Tüm İlerlemeyi Sıfırla</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== MODAL: VICTORY ==================== -->
+    <div class="modal-backdrop hidden" id="modalVictory" role="dialog" aria-modal="true" aria-label="Tebrikler">
+      <div class="modal-card victory-card">
+        <canvas id="confettiCanvas" class="confetti-canvas"></canvas>
+        <div class="victory-stars" id="victoryStars">★★★</div>
+        <h2 class="victory-title">Harika Çözdün!</h2>
+        <p class="victory-sub" id="victorySub">#1 Günaydın tamamlandı</p>
+        <div class="victory-metrics">
+          <div class="vm-item">
+            <span class="vm-val" id="vicTime">01:12</span>
+            <span class="vm-lbl">Süre</span>
+          </div>
+          <div class="vm-item">
+            <span class="vm-val" id="vicScore">+350</span>
+            <span class="vm-lbl">Puan</span>
+          </div>
+          <div class="vm-item">
+            <span class="vm-val" id="vicCoins">+35 🪙</span>
+            <span class="vm-lbl">Ödül</span>
+          </div>
+        </div>
+        <div class="victory-badges hidden" id="victoryNewBadges"></div>
+        <div class="victory-actions">
+          <button class="btn-primary" id="btnNextLevel">Sonraki Bulmaca →</button>
+          <button class="btn-ghost" id="btnVictoryHome">Bölümlere Dön</button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <script src="./puzzles.js?v=2"></script>
+  <script src="./app.js?v=2"></script>
+</body>
+</html>
