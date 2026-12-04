@@ -30,13 +30,15 @@ jobs:
           distribution: 'temurin'
           java-version: '17'
 
-      - name: Android SDK kur
-        uses: android-actions/setup-android@v3
-
-      - name: Android API 35 platformunu yükle
+      - name: Android SDK (API 35) hazırla
         run: |
-          yes | sdkmanager --licenses > /dev/null 2>&1 || true
-          sdkmanager "platforms;android-35" "build-tools;35.0.0"
+          SDK_ROOT="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
+          echo "ANDROID_HOME=$SDK_ROOT" >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=$SDK_ROOT" >> "$GITHUB_ENV"
+          SDKMANAGER=$(find "$SDK_ROOT" -name sdkmanager -type f 2>/dev/null | head -n 1)
+          echo "Using SDK_ROOT=$SDK_ROOT | SDKMANAGER=$SDKMANAGER"
+          (yes || true) | "$SDKMANAGER" --sdk_root="$SDK_ROOT" --licenses > /dev/null 2>&1 || true
+          "$SDKMANAGER" --sdk_root="$SDK_ROOT" "platforms;android-35" "build-tools;35.0.0"
 
       - name: www klasörünü hazırla
         run: |
@@ -69,10 +71,10 @@ jobs:
             KS_FILE="$GITHUB_WORKSPACE/android/app/release-keystore.jks"
             printf '%s' "$KEYSTORE_B64" | tr -d '[:space:]' | base64 --decode > "$KS_FILE"
             keytool -list -keystore "$KS_FILE" -storepass "$KS_PASS" -alias "$KEY_ALIAS" > /dev/null
-            echo "signed=true" >> $GITHUB_OUTPUT
+            echo "signed=true" >> "$GITHUB_OUTPUT"
             echo "Keystore basariyla dogrulandi."
           else
-            echo "signed=false" >> $GITHUB_OUTPUT
+            echo "signed=false" >> "$GITHUB_OUTPUT"
             echo "UYARI: ANDROID_KEYSTORE_BASE64 secret tanimli degil; imzasiz AAB ve debug APK uretilecek."
           fi
 
