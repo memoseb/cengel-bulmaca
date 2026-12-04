@@ -23,10 +23,13 @@ jobs:
           distribution: 'temurin'
           java-version: '17'
 
-      - name: Android SDK (API 35) kur
+      - name: Android SDK kur
         uses: android-actions/setup-android@v3
-        with:
-          packages: 'platforms;android-35 build-tools;35.0.0'
+
+      - name: Android API 35 platformunu yükle
+        run: |
+          yes | sdkmanager --licenses > /dev/null 2>&1 || true
+          sdkmanager "platforms;android-35" "build-tools;35.0.0"
 
       - name: www klasörünü hazırla
         run: |
@@ -43,6 +46,8 @@ jobs:
           npx cap sync android
           sed -i 's/compileSdkVersion = .*/compileSdkVersion = 35/' android/variables.gradle
           sed -i 's/targetSdkVersion = .*/targetSdkVersion = 35/' android/variables.gradle
+          echo "" >> android/gradle.properties
+          echo "android.suppressUnsupportedCompileSdk=35" >> android/gradle.properties
 
       - name: Debug APK derle
         working-directory: android

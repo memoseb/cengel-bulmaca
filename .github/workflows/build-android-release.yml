@@ -30,10 +30,13 @@ jobs:
           distribution: 'temurin'
           java-version: '17'
 
-      - name: Android SDK (API 35) kur
+      - name: Android SDK kur
         uses: android-actions/setup-android@v3
-        with:
-          packages: 'platforms;android-35 build-tools;35.0.0'
+
+      - name: Android API 35 platformunu yükle
+        run: |
+          yes | sdkmanager --licenses > /dev/null 2>&1 || true
+          sdkmanager "platforms;android-35" "build-tools;35.0.0"
 
       - name: www klasörünü hazırla
         run: |
@@ -50,6 +53,8 @@ jobs:
           npx cap sync android
           sed -i 's/compileSdkVersion = .*/compileSdkVersion = 35/' android/variables.gradle
           sed -i 's/targetSdkVersion = .*/targetSdkVersion = 35/' android/variables.gradle
+          echo "" >> android/gradle.properties
+          echo "android.suppressUnsupportedCompileSdk=35" >> android/gradle.properties
           sed -i "s/versionCode .*/versionCode ${{ github.event.inputs.version_code }}/" android/app/build.gradle
           sed -i "s/versionName .*/versionName \"${{ github.event.inputs.version_name }}\"/" android/app/build.gradle
 
@@ -57,10 +62,15 @@ jobs:
         id: sign_check
         env:
           KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KS_PASS: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
         run: |
           if [ -n "$KEYSTORE_B64" ]; then
+            KS_FILE="$GITHUB_WORKSPACE/android/app/release-keystore.jks"
+            printf '%s' "$KEYSTORE_B64" | tr -d '[:space:]' | base64 --decode > "$KS_FILE"
+            keytool -list -keystore "$KS_FILE" -storepass "$KS_PASS" -alias "$KEY_ALIAS" > /dev/null
             echo "signed=true" >> $GITHUB_OUTPUT
-            echo "$KEYSTORE_B64" | base64 --decode > android/app/release-keystore.jks
+            echo "Keystore basariyla dogrulandi."
           else
             echo "signed=false" >> $GITHUB_OUTPUT
             echo "UYARI: ANDROID_KEYSTORE_BASE64 secret tanimli degil; imzasiz AAB ve debug APK uretilecek."
@@ -76,7 +86,7 @@ jobs:
         run: |
           chmod +x gradlew
           ./gradlew bundleRelease assembleRelease \
-            -Pandroid.injected.signing.store.file=release-keystore.jks \
+            -Pandroid.injected.signing.store.file="$GITHUB_WORKSPACE/android/app/release-keystore.jks" \
             -Pandroid.injected.signing.store.password="$KS_PASS" \
             -Pandroid.injected.signing.key.alias="$KEY_ALIAS" \
             -Pandroid.injected.signing.key.password="$KEY_PASS"
@@ -102,4 +112,5 @@ jobs:
           path: |
             android/app/build/outputs/apk/release/app-release.apk
             android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: ignore
           retention-days: 30
