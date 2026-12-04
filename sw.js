@@ -1,10 +1,11 @@
-const CACHE_NAME = 'cengel-usta-v3';
+const CACHE_NAME = 'cengel-usta-v4';
 const ASSETS = [
   './',
   './index.html',
-  './styles.css?v=2',
-  './puzzles.js?v=2',
-  './app.js?v=2',
+  './privacy.html',
+  './styles.css?v=3',
+  './puzzles.js?v=3',
+  './app.js?v=3',
   './manifest.json',
   './icon.svg',
   './icon-192.png',

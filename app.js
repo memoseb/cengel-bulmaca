@@ -4,18 +4,21 @@
   const STORAGE_KEY = 'cengel_usta_v1';
   const PUZZLES = window.PUZZLES || [];
 
+  const VALID_TR_SET = new Set('ABCÇDEFGĞHIİJKLMNOÖPRSŞTUÜVYZ'.split(''));
+
   const TR_UPPER_MAP = {
-    i: 'İ', 'ı': 'I', 'ç': 'Ç', 'ğ': 'Ğ', 'ö': 'Ö', 'ş': 'Ş', 'ü': 'Ü'
+    i: 'İ', 'ı': 'I', 'ç': 'Ç', 'ğ': 'Ğ', 'ö': 'Ö', 'ş': 'Ş', 'ü': 'Ü',
+    'â': 'A', 'Â': 'A', 'î': 'İ', 'Î': 'İ', 'û': 'U', 'Û': 'U'
   };
 
   function toTrUpper(ch) {
     if (!ch) return '';
-    const lower = ch.toLowerCase();
-    if (TR_UPPER_MAP[lower]) return TR_UPPER_MAP[lower];
-    return ch.toUpperCase();
+    const norm = ch.normalize ? ch.normalize('NFC') : ch;
+    if (VALID_TR_SET.has(norm)) return norm;
+    if (TR_UPPER_MAP[norm]) return TR_UPPER_MAP[norm];
+    const up = norm.toUpperCase();
+    return VALID_TR_SET.has(up) ? up : '';
   }
-
-  const VALID_TR_SET = new Set('ABCÇDEFGĞHIİJKLMNOÖPRSŞTUÜVYZ'.split(''));
 
   const ARROW_GLYPHS = {
     R: '→',
